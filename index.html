@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Teste de API de Geolocalização</title>
+  <style>
+    body { font-family: sans-serif; padding: 20px; max-width: 500px; margin: auto; }
+    button { padding: 12px 20px; font-size: 16px; cursor: pointer; }
+    .box { margin-top: 20px; padding: 15px; background: #f4f4f4; border-radius: 8px; }
+  </style>
+</head>
+<body>
+
+  <h2>Teste de Sensores de Localização</h2>
+  <p>Ao clicar no botão, o navegador vai pedir permissão para ler o GPS/Wi-Fi.</p>
+  
+  <button onclick="obterLocalizacao()">Ler Localização Atual</button>
+
+  <div class="box" id="resultado">A aguardar ação...</div>
+
+  <script>
+    function obterLocalizacao() {
+      const caixa = document.getElementById("resultado");
+
+      if (!("geolocation" in navigator)) {
+        caixa.textContent = "Este navegador não suporta geolocalização.";
+        return;
+      }
+
+      caixa.textContent = "A pedir permissão e a ler sensores...";
+
+      navigator.geolocation.getCurrentPosition(
+        (posicao) => {
+          const lat = posicao.coords.latitude;
+          const lon = posicao.coords.longitude;
+          const precisao = Math.round(posicao.coords.accuracy);
+
+          caixa.innerHTML = `
+            <strong>Permissão concedida!</strong><br><br>
+            Latitude: ${lat}<br>
+            Longitude: ${lon}<br>
+            Precisão aproximada: ${precisao} metros<br><br>
+            <a href="https://openstreetmap.org{lat}&mlon=${lon}#map=17/${lat}/${lon}" target="_blank">
+              Ver ponto no OpenStreetMap
+            </a>
+          `;
+        },
+        (erro) => {
+          caixa.textContent = "Erro ou permissão negada: " + erro.message;
+        },
+        {
+          enableHighAccuracy: true, // Pede máxima precisão (GPS + Wi-Fi)
+          timeout: 10000,
+          maximumAge: 0
+        }
+      );
+    }
+  </script>
+
+</body>
+</html>
